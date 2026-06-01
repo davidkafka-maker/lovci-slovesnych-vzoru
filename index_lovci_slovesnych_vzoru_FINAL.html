@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lovci slovesných vzorů</title>
+  <style>
+    :root{
+      --bg1:#12091f; --bg2:#2b113f; --card:#fff7e6; --ink:#24140b;
+      --gold:#f7c948; --red:#b91c1c; --green:#15803d; --blue:#2563eb;
+      --tile:#3b0764; --tile2:#581c87; --light:#fffaf0;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top,#4c1d95 0,#1e1036 42%,#07040d 100%);color:var(--light)}
+    body{display:flex;align-items:stretch;justify-content:center}
+    .app{width:min(980px,100%);min-height:100vh;padding:14px;display:flex;flex-direction:column;gap:12px}
+    .hero{background:linear-gradient(135deg,rgba(247,201,72,.18),rgba(255,255,255,.06));border:1px solid rgba(247,201,72,.45);border-radius:24px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.35);position:relative;overflow:hidden}
+    .hero:before{content:"";position:absolute;inset:-50px;background:radial-gradient(circle at 15% 25%,rgba(255,255,255,.24),transparent 18%),radial-gradient(circle at 85% 15%,rgba(247,201,72,.25),transparent 20%);pointer-events:none}
+    h1{margin:0;font-size:clamp(30px,7vw,58px);letter-spacing:.03em;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.35);position:relative}
+    .subtitle{margin:6px 0 0;font-size:clamp(15px,3.6vw,22px);opacity:.95;position:relative}
+    .panel{background:rgba(255,250,240,.96);color:var(--ink);border-radius:24px;padding:16px;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+    .menu{display:grid;gap:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+    button{border:0;border-radius:16px;padding:13px 16px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:.08s transform,.08s filter;background:var(--gold);color:#2b1600}
+    button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+    button.secondary{background:#e9d5ff;color:#2e1065}
+    button.danger{background:#fecaca;color:#7f1d1d}
+    button.ok{background:#bbf7d0;color:#14532d}
+    .small{font-size:14px;font-weight:700;opacity:.78;line-height:1.35}
+    .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+    .hud div{background:#2e1065;color:white;border-radius:16px;padding:9px;text-align:center;font-weight:900}
+    .hud span{display:block;font-size:12px;color:#fef3c7;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+    .question{background:linear-gradient(135deg,#fff7ed,#fef3c7);border:3px solid var(--gold);border-radius:22px;padding:18px;text-align:center;margin:10px 0 14px}
+    .infinitive{font-size:clamp(34px,10vw,70px);font-weight:950;color:#6b2100;letter-spacing:.02em}
+    .prompt{margin-top:5px;font-size:17px;font-weight:800;color:#5f3800}
+    .classes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0}
+    .classBtn{background:#7c3aed;color:white;font-size:24px;padding:16px 4px}
+    .classBtn.selected{background:#f97316;color:#431407;filter:brightness(1.12)}
+    .patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
+    .patternBtn{background:#312e81;color:white;min-height:58px}
+    .patternBtn.correct{background:#16a34a;color:white}
+    .patternBtn.wrong{background:#dc2626;color:white}
+    .feedback{min-height:58px;text-align:center;font-size:22px;font-weight:950;padding:10px;border-radius:18px;margin-top:12px}
+    .feedback.good{background:#dcfce7;color:#14532d}.feedback.bad{background:#fee2e2;color:#7f1d1d}.feedback.warn{background:#fef3c7;color:#713f12}
+    .hidden{display:none!important}
+    .namebox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+    input{border:2px solid #c4b5fd;border-radius:14px;padding:12px;font-size:17px;font-weight:700;width:100%}
+    .result{font-size:24px;font-weight:950;text-align:center;line-height:1.35}
+    .cheatOverlay{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+    .cheatCard{background:#fff7ed;color:#7f1d1d;border:4px solid #ef4444;border-radius:26px;padding:24px;text-align:center;max-width:560px;box-shadow:0 20px 80px rgba(0,0,0,.55)}
+    .cheatCard h2{font-size:42px;margin:0 0 10px}.cheatCard p{font-size:20px;font-weight:800}
+    @media(max-width:680px){.app{padding:9px}.hero{padding:13px;border-radius:18px}.panel{padding:11px;border-radius:18px}.hud{grid-template-columns:repeat(2,1fr)}.classes{gap:7px}.classBtn{font-size:20px;padding:13px 0}.patterns{grid-template-columns:repeat(2,1fr);gap:8px}.patternBtn{font-size:16px;min-height:50px}.namebox{grid-template-columns:1fr}.question{padding:13px}.feedback{font-size:18px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>Lovci slovesných vzorů</h1>
+      <p class="subtitle">Vyber nejprve slovesnou třídu, potom správný vzor.</p>
+    </section>
+
+    <section id="menu" class="panel menu">
+      <div class="namebox">
+        <input id="studentName" placeholder="Jméno a příjmení" autocomplete="name" />
+        <input id="studentClass" placeholder="Třída" autocomplete="off" />
+      </div>
+      <div class="row">
+        <button onclick="startGame('challenge')">VÝZVA</button>
+        <button onclick="startGame('test')">TEST</button>
+      </div>
+      <div class="row">
+        <a href="https://docs.google.com/spreadsheets/d/1UTOvTJGbxjM-rMnxq98pf0kv_rDRxTwNrGnS_lhp0AQ/edit?usp=sharing" target="_blank" rel="noopener" style="text-decoration:none">
+          <button class="secondary" type="button">VÝSLEDKOVÁ TABULKA</button>
+        </a>
+      </div>
+      <p class="small"><b>VÝZVA:</b> 10 správných odpovědí za sebou = jednička. <b>TEST:</b> 16 otázek, známka podle bodů. Na každou odpověď je limit 15 sekund. V obou režimech se výsledek odešle do tabulky.</p>
+      <p class="small">Pozn.: Vložte URL Apps Scriptu do proměnné <code>SCRIPT_URL</code>.</p>
+    </section>
+
+    <section id="game" class="panel hidden">
+      <div class="hud">
+        <div><span>Režim</span><b id="modeLabel">—</b></div>
+        <div><span>Čas</span><b id="timeLabel">—</b></div>
+        <div><span>Skóre</span><b id="scoreLabel">0/0</b></div>
+        <div><span>Série</span><b id="streakLabel">0</b></div>
+      </div>
+      <div class="question">
+        <div class="prompt">Urči slovesný vzor infinitivu:</div>
+        <div id="infinitive" class="infinitive">—</div>
+      </div>
+      <div class="classes" id="classButtons"></div>
+      <div id="patterns" class="patterns hidden"></div>
+      <div id="feedback" class="feedback warn">Nejprve klikni na číslo slovesné třídy.</div>
+      <div class="row" style="margin-top:12px"><button class="danger" onclick="backToMenu()">HLAVNÍ MENU</button></div>
+    </section>
+
+    <section id="end" class="panel hidden">
+      <div id="finalResult" class="result"></div>
+      <div class="row" style="margin-top:14px"><button onclick="backToMenu()">ZPĚT DO MENU</button></div>
+    </section>
+  </main>
+
+  <div id="cheatOverlay" class="cheatOverlay hidden">
+    <div class="cheatCard">
+      <h2>PODVOD!</h2>
+      <p>Opustil/a jsi testovací okno. Výsledek byl odeslán se známkou 6.</p>
+      <button class="danger" onclick="backToMenu()">Ukončit</button>
+    </div>
+  </div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzd2c0Bvwsa1Oy33GrlO0g1jt55bvgi0KM1AROGWmF0kAI5_gSjij6NVKFCMzUFw58O/exec"; // URL Webové aplikace z Apps Scriptu
+
+const PATTERNS = {
+  1:["nese","bere","maže","peče","umře"],
+  2:["tiskne","mine","začne"],
+  3:["kryje","kupuje"],
+  4:["prosí","trpí","sází"],
+  5:["dělá"]
+};
+
+const DB = [
+  {v:"vézt",c:1,p:"nese"},{v:"lézt",c:1,p:"nese"},{v:"třást",c:1,p:"nese"},{v:"kvést",c:1,p:"nese"},
+  {v:"klást",c:1,p:"nese"},{v:"pást",c:1,p:"nese"},{v:"růst",c:1,p:"nese"},
+
+  {v:"prát",c:1,p:"bere"},{v:"hnát",c:1,p:"bere"},{v:"lhát",c:1,p:"bere"},{v:"rvát",c:1,p:"bere"},
+  {v:"žnout",c:1,p:"bere"},{v:"drát",c:1,p:"bere"},
+
+  {v:"kázat",c:1,p:"maže"},{v:"plakat",c:1,p:"maže"},{v:"řezat",c:1,p:"maže"},{v:"vázat",c:1,p:"maže"},
+  {v:"lízat",c:1,p:"maže"},{v:"ukázat",c:1,p:"maže"},
+
+  {v:"téci",c:1,p:"peče"},{v:"vléci",c:1,p:"peče"},{v:"moci",c:1,p:"peče"},{v:"utéci",c:1,p:"peče"},
+
+  {v:"zavřít",c:1,p:"umře"},{v:"otevřít",c:1,p:"umře"},{v:"vytřít",c:1,p:"umře"},{v:"setřít",c:1,p:"umře"},
+
+  {v:"táhnout",c:2,p:"tiskne"},{v:"sáhnout",c:2,p:"tiskne"},{v:"lehnout",c:2,p:"tiskne"},{v:"seknout",c:2,p:"tiskne"},
+  {v:"mrknout",c:2,p:"tiskne"},{v:"kopnout",c:2,p:"tiskne"},
+
+  {v:"plynout",c:2,p:"mine"},{v:"hynout",c:2,p:"mine"},{v:"tonout",c:2,p:"mine"},{v:"vanout",c:2,p:"mine"},
+
+  {v:"načít",c:2,p:"začne"},{v:"počít",c:2,p:"začne"},{v:"vzejít",c:2,p:"začne"},
+
+  {v:"mýt",c:3,p:"kryje"},{v:"rýt",c:3,p:"kryje"},{v:"šít",c:3,p:"kryje"},{v:"bít",c:3,p:"kryje"},
+
+  {v:"malovat",c:3,p:"kupuje"},{v:"pracovat",c:3,p:"kupuje"},{v:"litovat",c:3,p:"kupuje"},{v:"studovat",c:3,p:"kupuje"},
+
+  {v:"nosit",c:4,p:"prosí"},{v:"chodit",c:4,p:"prosí"},{v:"kosit",c:4,p:"prosí"},
+
+  {v:"sedět",c:4,p:"trpí"},{v:"viset",c:4,p:"trpí"},{v:"letět",c:4,p:"trpí"},
+
+  {v:"házet",c:4,p:"sází"},{v:"mizet",c:4,p:"sází"},{v:"slyšet",c:4,p:"sází"},
+
+  {v:"volat",c:5,p:"dělá"},{v:"čekat",c:5,p:"dělá"},{v:"chystat",c:5,p:"dělá"},{v:"povídat",c:5,p:"dělá"}
+];
+
+let state = {mode:null, pool:[], idx:0, current:null, correct:0, wrong:0, streak:0, selectedClass:null, locked:false, timer:null, timeLeft:0, cheated:false, startedAt:null};
+let armedCheat = false;
+let ignoreVisibilityUntil = 0;
+
+function $(id){return document.getElementById(id)}
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function grade(points,total){const r=points/total; if(r>=.9)return 1; if(r>=.75)return 2; if(r>=.6)return 3; if(r>=.45)return 4; return 5;}
+
+function startGame(mode){
+  state = {mode, pool:shuffle(DB).slice(0, mode==='test'?16:DB.length), idx:0, current:null, correct:0, wrong:0, streak:0, selectedClass:null, locked:false, timer:null, timeLeft:15, cheated:false, startedAt:new Date().toISOString()};
+  $('menu').classList.add('hidden'); $('end').classList.add('hidden'); $('game').classList.remove('hidden'); $('cheatOverlay').classList.add('hidden');
+  $('modeLabel').textContent = mode==='test'?'TEST':'VÝZVA';
+  renderClassButtons();
+  nextQuestion();
+  armedCheat = false; ignoreVisibilityUntil = Date.now()+1800;
+  setTimeout(()=>{ if(!$('game').classList.contains('hidden')) armedCheat = true; },1800);
+}
+
+function renderClassButtons(){
+  $('classButtons').innerHTML = [1,2,3,4,5].map(n=>`<button class="classBtn" data-c="${n}" onclick="selectClass(${n})">${n}</button>`).join('');
+}
+function selectClass(c){
+  if(state.locked) return;
+  state.selectedClass = c;
+  document.querySelectorAll('.classBtn').forEach(b=>b.classList.toggle('selected', Number(b.dataset.c)===c));
+  $('patterns').classList.remove('hidden');
+  $('patterns').innerHTML = PATTERNS[c].map(p=>`<button class="patternBtn" onclick="answer('${p}')">${p}</button>`).join('');
+  $('feedback').className='feedback warn'; $('feedback').textContent='Teď vyber správný vzor.';
+}
+function nextQuestion(){
+  clearInterval(state.timer);
+  if(state.mode==='challenge' && state.streak>=10) return finish(true);
+  if(state.mode==='test' && state.idx>=state.pool.length) return finish(false);
+  state.current = state.pool[state.idx++]; state.selectedClass=null; state.locked=false;
+  $('infinitive').textContent = state.current.v;
+  $('patterns').classList.add('hidden'); $('patterns').innerHTML='';
+  document.querySelectorAll('.classBtn').forEach(b=>b.classList.remove('selected'));
+  $('feedback').className='feedback warn'; $('feedback').textContent='Nejprve klikni na číslo slovesné třídy.';
+  updateHud(); startTimer();
+}
+function startTimer(){
+  state.timeLeft = 15; $('timeLabel').textContent=state.timeLeft+' s';
+  state.timer=setInterval(()=>{state.timeLeft--; $('timeLabel').textContent=state.timeLeft+' s'; if(state.timeLeft<=0){timeoutAnswer();}},1000);
+}
+function timeoutAnswer(){
+  if(state.locked) return; state.locked=true; clearInterval(state.timer); state.wrong++; state.streak=0; updateHud();
+  $('feedback').className='feedback bad'; $('feedback').textContent=`Čas vypršel. Správně: ${state.current.c}. třída, vzor ${state.current.p}.`;
+  setTimeout(nextQuestion,2200);
+}
+function answer(p){
+  if(state.locked || !state.selectedClass) return; state.locked=true; clearInterval(state.timer);
+  const ok = state.selectedClass===state.current.c && p===state.current.p;
+  document.querySelectorAll('.patternBtn').forEach(b=>{ if(b.textContent===state.current.p) b.classList.add('correct'); if(b.textContent===p && !ok) b.classList.add('wrong'); });
+  if(ok){ state.correct++; state.streak++; $('feedback').className='feedback good'; $('feedback').textContent='SPRÁVNĚ!'; beep(900,180); }
+  else { state.wrong++; state.streak=0; $('feedback').className='feedback bad'; $('feedback').textContent=`CHYBA. Správně: ${state.current.c}. třída, vzor ${state.current.p}.`; beep(120,450); }
+  updateHud(); setTimeout(nextQuestion, ok?1000:2400);
+}
+function updateHud(){
+  $('scoreLabel').textContent = state.mode==='test'?`${state.correct}/${state.idx-1}`:`${Math.min(state.streak,10)}/10`;
+  $('streakLabel').textContent = state.streak;
+}
+function finish(challengeWin){
+  clearInterval(state.timer); armedCheat=false; $('game').classList.add('hidden'); $('end').classList.remove('hidden');
+  let mark,total,points,note;
+  if(state.mode==='challenge') { mark = challengeWin?1:5; total=10; points=state.streak; note=challengeWin?'Splněna výzva: 10 správně za sebou.':'Výzva ukončena.'; }
+  else { total=state.pool.length; points=state.correct; mark=grade(points,total); note='Dokončen test.'; }
+  $('finalResult').innerHTML = challengeWin ? `🏆 MÁŠ JEDNIČKU!<br>10 správných odpovědí za sebou.` : `Hotovo.<br>Body: ${points}/${total}<br>Známka: ${mark}`;
+  sendResult(mark, points, total, note);
+}
+function backToMenu(){
+  clearInterval(state.timer); armedCheat=false; $('game').classList.add('hidden'); $('end').classList.add('hidden'); $('cheatOverlay').classList.add('hidden'); $('menu').classList.remove('hidden');
+}
+function cheatDetected(){
+  if(!armedCheat || state.cheated || $('game').classList.contains('hidden')) return;
+  if(Date.now()<ignoreVisibilityUntil) return;
+  state.cheated=true; clearInterval(state.timer); armedCheat=false; beep(90,1000);
+  sendResult(6, state.correct, state.mode==='test'?state.pool.length:10, 'PODVOD: opuštění testovacího okna / překliknutí mimo aplikaci.');
+  $('cheatOverlay').classList.remove('hidden');
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) cheatDetected(); });
+window.addEventListener('blur',()=>{ setTimeout(()=>{ if(document.hidden || !document.hasFocus()) cheatDetected(); },450); });
+window.addEventListener('focus',()=>{ ignoreVisibilityUntil=Date.now()+600; });
+
+function sendResult(mark, points, total, note){
+  const data = new URLSearchParams();
+  data.append('jmeno', $('studentName').value.trim());
+  data.append('trida', $('studentClass').value.trim());
+  data.append('znamka', mark);
+  data.append('rezim', state.mode==='test'?'TEST':'VÝZVA');
+  data.append('oddil', 'Slovesné vzory');
+  data.append('body', points);
+  data.append('celkem', total);
+  data.append('spravne', state.correct);
+  data.append('spatne', state.wrong);
+  data.append('poznamka', note);
+  data.append('odeslano', 'ano');
+
+  if(!SCRIPT_URL){
+    console.log('Výsledek k odeslání:', Object.fromEntries(data));
+    return;
+  }
+
+  try{
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: data
+    }).catch(()=>{});
+  }catch(e){
+    console.warn(e);
+  }
+}
+function beep(freq=500,dur=120){
+  try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.frequency.value=freq; o.type='square'; g.gain.value=.18; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();},dur); }catch(e){}
+}
+</script>
+</body>
+</html>
